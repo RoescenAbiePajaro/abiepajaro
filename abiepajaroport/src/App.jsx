@@ -5,17 +5,17 @@ import "./App.css";
 const ARTIST = {
   name: "Roescen Abie S. Pajaro",
   tagline: "Digital Artist & Illustrator",
-  email: "[EMAIL_ADDRESS]",
+  email: "abiepajaro@gmail.com",
   bio: [
     "Hi! I'm a digital artist who loves turning ideas into colorful, expressive illustrations. I mostly draw characters, landscapes and concept art on a pen display.",
     "My work is inspired by everyday life, nature and storytelling. I'm open to commissions, collaborations and creative projects.",
   ],
-  tools: ["XP-Pen", "Krita", "Photoshop", "Clip Studio Paint"],
+  tools: ["XP-Pen", "Krita", "Ibis Paint X"],
 };
 
 const LINKS = {
-  xppen: "https://www.xp-pen.com",
-  facebook: "https://www.facebook.com/yourpage",
+  xppen: "https://community.xp-pen.com/user/335561",
+  facebook: "https://www.facebook.com/pajaroabie/",
   linkedin: "https://www.linkedin.com/in/yourname",
 };
 
@@ -108,7 +108,15 @@ function Home({ goTo }) {
   );
 }
 
-function About() {
+function About({ focusContact }) {
+  useEffect(() => {
+    if (!focusContact) return;
+    const el = document.getElementById("contact");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [focusContact]);
+
   return (
     <section className="page narrow">
       <h2 className="section-title">About Me</h2>
@@ -122,6 +130,7 @@ function About() {
           </ul>
         </div>
       </div>
+      <ContactSection />
     </section>
   );
 }
@@ -163,7 +172,7 @@ function Artworks() {
   );
 }
 
-function Contact() {
+function ContactSection() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -175,16 +184,20 @@ function Contact() {
   };
 
   return (
-    <section className="page narrow">
+    <div id="contact" className="contact-section">
       <h2 className="section-title">Contact</h2>
-      <p className="center muted">Interested in a commission or collaboration? Send me a message.</p>
+      <p className="center muted contact-intro">
+        Interested in a commission or collaboration? Email me at{" "}
+        <a className="email-link" href={`mailto:${ARTIST.email}`}>{ARTIST.email}</a>{" "}
+        or send a message below.
+      </p>
       <form className="form" onSubmit={submit}>
         <label>Name<input name="name" value={form.name} onChange={update} required /></label>
         <label>Email<input type="email" name="email" value={form.email} onChange={update} required /></label>
         <label>Message<textarea name="message" rows="5" value={form.message} onChange={update} required /></label>
         <button className="btn primary" type="submit">Send Message</button>
       </form>
-    </section>
+    </div>
   );
 }
 
@@ -237,7 +250,9 @@ export default function App() {
   const [page, setPage] = useState("home");
   const goTo = (id) => {
     setPage(id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (id !== "contact") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
@@ -245,9 +260,8 @@ export default function App() {
       <Header page={page} goTo={goTo} />
       <main>
         {page === "home" && <Home goTo={goTo} />}
-        {page === "about" && <About />}
+        {(page === "about" || page === "contact") && <About focusContact={page === "contact"} />}
         {page === "artworks" && <Artworks />}
-        {page === "contact" && <Contact />}
       </main>
       <Footer />
     </div>

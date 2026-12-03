@@ -104,6 +104,7 @@ main {
   font-size: 1.5rem;
   font-weight: 600;
   letter-spacing: 0.02em;
+  color: var(--text);
   margin: 0 0 32px;
 }
 
@@ -132,11 +133,11 @@ main {
 
 .hero h1 {
   font-size: clamp(2rem, 5vw, 3rem);
-  font: "Poppins", sans-serif;
+  font-family: "Poppins", "Inter", "Segoe UI", system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: -0.02em;
   margin: 0 0 8px;
-  color: #1a1a1a;
+  color: var(--text);
 }
 
 .tagline {
@@ -309,8 +310,10 @@ main {
   display: flex;
   gap: 32px;
   align-items: flex-start;
+  text-align: left;
   background: var(--surface);
   padding: 32px;
+  margin-bottom: 2rem;
   border-radius: var(--radius);
   border: 1px solid var(--border);
 }
@@ -462,6 +465,26 @@ main {
 }
 
 /* Contact form */
+.contact-section {
+  margin-top: 40px;
+  scroll-margin-top: 84px;
+}
+
+.contact-intro {
+  margin: 0 0 24px;
+}
+
+.email-link {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.email-link:hover {
+  opacity: 0.75;
+}
+
 .form {
   display: flex;
   flex-direction: column;
@@ -575,6 +598,7 @@ main {
     flex-direction: column;
     align-items: center;
     text-align: center;
+    margin-bottom: 2rem;
     padding: 24px;
   }
 
