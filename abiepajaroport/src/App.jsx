@@ -1,5 +1,5 @@
 // App.jsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ARTWORKS } from "./data/artworks";
 import "./App.css";
 
@@ -67,13 +67,77 @@ const CATEGORIES = [
   ...(AWARDS.length ? [{ label: "Awards", cover: AWARDS[0] }] : []),
 ];
 
-function ArtImage({ art, className = "" }) {
+function SmoothImage({
+  src,
+  alt,
+  frameClassName = "",
+  imgClassName = "",
+  loading = "lazy",
+  fallback = null,
+  overlay = null,
+}) {
+  const [status, setStatus] = useState("loading");
+  const imgRef = useRef(null);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img || !src) return;
+    if (img.complete && img.naturalWidth > 0) {
+      let cancelled = false;
+      const markLoaded = () => {
+        if (!cancelled) setStatus("loaded");
+      };
+      if (typeof img.decode === "function") {
+        img.decode().then(markLoaded, markLoaded);
+      } else {
+        requestAnimationFrame(markLoaded);
+      }
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [src]);
+
+  if (!src || status === "error") {
+    return fallback;
+  }
+
+  const handleLoad = (e) => {
+    const img = e.currentTarget;
+    if (typeof img.decode === "function") {
+      img.decode().then(
+        () => setStatus("loaded"),
+        () => setStatus("loaded")
+      );
+    } else {
+      setStatus("loaded");
+    }
+  };
+
+  const isLoaded = status === "loaded";
+
+  return (
+    <div className={`art-frame ${frameClassName} ${isLoaded ? "is-loaded" : "is-loading"}`}>
+      <div className={`art-skeleton ${isLoaded ? "is-hidden" : ""}`} aria-hidden="true" />
+      <img
+        ref={imgRef}
+        className={`art-img ${imgClassName} ${isLoaded ? "is-loaded" : ""}`}
+        src={src}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        onLoad={handleLoad}
+        onError={() => setStatus("error")}
+      />
+      {overlay}
+    </div>
+  );
+}
+
+function ArtImage({ art, className = "", loading = "lazy", showViewBadge = false }) {
   const src = assetUrl(art.image);
   const label = art.title || art.medium || "Artwork";
-  if (src) {
-    return <img className={`art-img ${className}`} src={src} alt={label} loading="lazy" />;
-  }
-  return (
+  const fallback = (
     <div
       className={`art-img art-placeholder ${className}`}
       style={{ background: `linear-gradient(135deg, ${art.colors[0]}, ${art.colors[1]})` }}
@@ -82,6 +146,24 @@ function ArtImage({ art, className = "" }) {
     >
       <span>{label}</span>
     </div>
+  );
+
+  const overlay = showViewBadge ? (
+    <span className="art-view-badge" aria-hidden="true">
+      View <span className="art-view-arrow">↗</span>
+    </span>
+  ) : null;
+
+  return (
+    <SmoothImage
+      key={src || label}
+      src={src}
+      alt={label}
+      frameClassName={className}
+      loading={loading}
+      fallback={fallback}
+      overlay={overlay}
+    />
   );
 }
 
@@ -95,7 +177,7 @@ function GalleryGrid({ items, onSelect }) {
           key={art.id}
           onClick={() => onSelect(art)}
         >
-          <ArtImage art={art} />
+          <ArtImage art={art} showViewBadge />
           <div className="card-info">
             {art.title && <strong>{art.title}</strong>}
             <span>{art.medium} · {formatDate(art)}</span>
@@ -132,7 +214,7 @@ function Lightbox({ active, onClose }) {
         ×
       </button>
       <div className="lightbox-body" onClick={(e) => e.stopPropagation()}>
-        <ArtImage art={active} className="lightbox-img" />
+        <ArtImage art={active} className="lightbox-frame" loading="eager" />
         {active.title && <h3>{active.title}</h3>}
         <p>{active.subtitle}</p>
       </div>
@@ -177,7 +259,13 @@ function About({ focusContact }) {
     <section className="page narrow">
       <h2 className="section-title">About Me</h2>
       <div className="about-card">
-        <img className="avatar" src={assetUrl(ARTIST.avatar)} alt={ARTIST.name} />
+        <SmoothImage
+          src={assetUrl(ARTIST.avatar)}
+          alt={ARTIST.name}
+          frameClassName="avatar-frame"
+          imgClassName="avatar"
+          loading="eager"
+        />
         <div>
           {ARTIST.bio.map((p, i) => <p key={i}>{p}</p>)}
           <h3>Skills &amp; Experience</h3>
@@ -212,7 +300,7 @@ function Artworks() {
           key={item.id}
           onClick={() => setActive({ ...item, subtitle: `${item.badge} · ${item.organization}` })}
         >
-          <ArtImage art={item} className="award-img" />
+          <ArtImage art={item} className="award-img" showViewBadge />
           <div className="award-info">
             <span className="award-badge">{item.badge}</span>
             <h3>{item.title}</h3>
