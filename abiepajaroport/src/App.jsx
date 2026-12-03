@@ -50,16 +50,6 @@ const ARTWORKS = [
 
 const formatDate = (item) => [item.month, item.year].filter(Boolean).join(" ");
 
-const CATEGORIES = Array.from(
-  ARTWORKS.reduce((map, art) => {
-    if (!map.has(art.medium)) {
-      map.set(art.medium, art);
-    }
-    return map;
-  }, new Map()),
-  ([medium, cover]) => ({ medium, cover })
-);
-
 const AWARDS = [
   {
     id: "award-1",
@@ -77,6 +67,19 @@ const AWARDS = [
     image: "./assets/Stella_Evergarden.jpg",
     colors: ["#c7c7c7", "#999999"],
   },
+];
+
+const CATEGORIES = [
+  ...Array.from(
+    ARTWORKS.reduce((map, art) => {
+      if (!map.has(art.medium)) {
+        map.set(art.medium, art);
+      }
+      return map;
+    }, new Map()),
+    ([label, cover]) => ({ label, cover })
+  ),
+  ...(AWARDS.length ? [{ label: "Awards", cover: AWARDS[0] }] : []),
 ];
 
 function ArtImage({ art, className = "" }) {
@@ -147,48 +150,6 @@ function Lightbox({ active, onClose }) {
   );
 }
 
-function FilterableGallery({ defaultTitle, defaultItems, onSelect }) {
-  const [selectedMedium, setSelectedMedium] = useState(null);
-
-  const visibleArtworks = selectedMedium
-    ? ARTWORKS.filter((art) => art.medium === selectedMedium)
-    : defaultItems;
-
-  return (
-    <>
-      <div className="tag-grid" aria-label="Artwork categories">
-        {CATEGORIES.map(({ medium, cover }) => (
-          <button
-            type="button"
-            key={medium}
-            className={selectedMedium === medium ? "tag-card active" : "tag-card"}
-            onClick={() => setSelectedMedium((m) => (m === medium ? null : medium))}
-            aria-pressed={selectedMedium === medium}
-          >
-            <ArtImage art={cover} className="tag-cover" />
-            <span className="tag-label">{medium}</span>
-          </button>
-        ))}
-      </div>
-      <div className="featured-header">
-        {selectedMedium && (
-          <button
-            type="button"
-            className="btn tag-reset"
-            onClick={() => setSelectedMedium(null)}
-            aria-label={`Back to ${defaultTitle}`}
-            title={`Back to ${defaultTitle}`}
-          >
-            ←
-          </button>
-        )}
-        <h2 className="section-title">{selectedMedium || defaultTitle}</h2>
-      </div>
-      <GalleryGrid items={visibleArtworks} onSelect={onSelect} />
-    </>
-  );
-}
-
 function Home({ goTo }) {
   const [active, setActive] = useState(null);
 
@@ -203,9 +164,9 @@ function Home({ goTo }) {
           <button className="btn" onClick={() => goTo("contact")}>Get in Touch</button>
         </div>
       </div>
-      <FilterableGallery
-        defaultTitle="Featured Work"
-        defaultItems={ARTWORKS.slice(0, 6)}
+      <h2 className="section-title">Featured Work</h2>
+      <GalleryGrid
+        items={ARTWORKS.slice(0, 6)}
         onSelect={(art) => setActive({ ...art, subtitle: `${art.medium} · ${formatDate(art)}` })}
       />
       <Lightbox active={active} onClose={() => setActive(null)} />
@@ -245,34 +206,77 @@ function About({ focusContact }) {
 
 function Artworks() {
   const [active, setActive] = useState(null);
+  const [selectedTag, setSelectedTag] = useState(null);
+
+  const showAwardsOnly = selectedTag === "Awards";
+  const visibleArtworks = selectedTag && !showAwardsOnly
+    ? ARTWORKS.filter((art) => art.medium === selectedTag)
+    : ARTWORKS;
+
+  const renderAwardsGrid = () => (
+    <div className="awards-grid">
+      {AWARDS.map((item) => (
+        <button
+          type="button"
+          className="card award-card"
+          key={item.id}
+          onClick={() => setActive({ ...item, subtitle: `${item.badge} · ${item.organization}` })}
+        >
+          <ArtImage art={item} className="award-img" />
+          <div className="award-info">
+            <span className="award-badge">{item.badge}</span>
+            <h3>{item.title}</h3>
+            <p className="award-org">{item.organization}</p>
+          </div>
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <section className="page">
-      <FilterableGallery
-        defaultTitle="Artworks"
-        defaultItems={ARTWORKS}
-        onSelect={(art) => setActive({ ...art, subtitle: `${art.medium} · ${formatDate(art)}` })}
-      />
-      <div className="awards-section">
-        <h2 className="section-title">Awards</h2>
-        <div className="awards-grid">
-          {AWARDS.map((item) => (
-            <button
-              type="button"
-              className="card award-card"
-              key={item.id}
-              onClick={() => setActive({ ...item, subtitle: `${item.badge} · ${item.organization}` })}
-            >
-              <ArtImage art={item} className="award-img" />
-              <div className="award-info">
-                <span className="award-badge">{item.badge}</span>
-                <h3>{item.title}</h3>
-                <p className="award-org">{item.organization}</p>
-              </div>
-            </button>
-          ))}
-        </div>
+      <div className="tag-grid" aria-label="Artwork categories">
+        {CATEGORIES.map(({ label, cover }) => (
+          <button
+            type="button"
+            key={label}
+            className={selectedTag === label ? "tag-card active" : "tag-card"}
+            onClick={() => setSelectedTag((t) => (t === label ? null : label))}
+            aria-pressed={selectedTag === label}
+          >
+            <ArtImage art={cover} className="tag-cover" />
+            <span className="tag-label">{label}</span>
+          </button>
+        ))}
       </div>
+      <div className="featured-header">
+        {selectedTag && (
+          <button
+            type="button"
+            className="btn tag-reset"
+            onClick={() => setSelectedTag(null)}
+            aria-label="Back to Artworks"
+            title="Back to Artworks"
+          >
+            ←
+          </button>
+        )}
+        <h2 className="section-title">{selectedTag || "Artworks"}</h2>
+      </div>
+      {showAwardsOnly ? (
+        renderAwardsGrid()
+      ) : (
+        <GalleryGrid
+          items={visibleArtworks}
+          onSelect={(art) => setActive({ ...art, subtitle: `${art.medium} · ${formatDate(art)}` })}
+        />
+      )}
+      {!selectedTag && (
+        <div className="awards-section">
+          <h2 className="section-title">Awards</h2>
+          {renderAwardsGrid()}
+        </div>
+      )}
       <Lightbox active={active} onClose={() => setActive(null)} />
     </section>
   );
