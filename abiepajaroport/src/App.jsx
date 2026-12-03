@@ -308,9 +308,6 @@ function Header({ page, goTo }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <button type="button" className="logo" onClick={() => goTo("home")}>
-          {ARTIST.name}
-        </button>
         <nav className="topnav" aria-label="Main navigation">
           {NAV.map((n) => (
             <button

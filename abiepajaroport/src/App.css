@@ -46,22 +46,9 @@ body {
   margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px;
   flex-wrap: wrap;
-}
-
-.logo {
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.95rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .topnav {
@@ -618,10 +605,6 @@ main {
 }
 
 @media (max-width: 600px) {
-  .topbar-inner {
-    justify-content: center;
-  }
-
   .page {
     padding: 32px 20px;
   }
