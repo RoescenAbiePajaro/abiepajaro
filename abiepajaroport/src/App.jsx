@@ -1,17 +1,26 @@
 // App.jsx
 import { useState, useEffect, useCallback } from "react";
-import profileImg from "./assets/profile.jpg";
 import "./App.css";
+
+const ASSETS = import.meta.glob("./assets/**/*", { eager: true, import: "default" });
+
+function assetUrl(path) {
+  if (!path) return "";
+  if (/^(https?:|data:|blob:)/.test(path)) return path;
+  const clean = path.replace(/^\.?\/+/, "");
+  return ASSETS[`./${clean}`] || ASSETS[`./assets/${clean}`] || path;
+}
 
 const ARTIST = {
   name: "Roescen Abie S. Pajaro",
   tagline: "Digital Artist & Illustrator",
   email: "abiepajaro@gmail.com",
+  avatar: "./assets/profile.jpg",
   bio: [
     "Hi! I'm a digital artist who loves turning ideas into colorful, expressive illustrations. I mostly draw characters, landscapes and concept art on a pen display.",
     "My work is inspired by everyday life, nature and storytelling. I'm open to commissions, collaborations and creative projects.",
   ],
-  tools: ["XP-Pen", "Krita", "Ibis Paint X"],
+  skills: ["Painting & Illustration", "Canva", "ibisPaint", "Krita", "XP-Pen"],
 };
 
 const LINKS = {
@@ -21,17 +30,23 @@ const LINKS = {
 };
 
 const ARTWORKS = [
-  { id: 1, title: "Sunset Dreams", medium: "Digital painting", year: 2026, image: "", colors: ["#d4d4d4", "#a3a3a3"] },
-  { id: 2, title: "Forest Spirit", medium: "Digital illustration", year: 2026, image: "", colors: ["#c7c7c7", "#999999"] },
-  { id: 3, title: "Ocean Whisper", medium: "Concept art", year: 2025, image: "", colors: ["#bdbdbd", "#8a8a8a"] },
-  { id: 4, title: "Golden Hour", medium: "Digital painting", year: 2025, image: "", colors: ["#d6d6d6", "#adadad"] },
-  { id: 5, title: "Lavender Night", medium: "Character design", year: 2025, image: "", colors: ["#c2c2c2", "#949494"] },
-  { id: 6, title: "Coral Garden", medium: "Digital illustration", year: 2024, image: "", colors: ["#cfcfcf", "#a8a8a8"] },
+  { id: 1, title: "Sunset Dreams", medium: "Digital painting", year: 2026, image: "./assets/hero.png", colors: ["#d4d4d4", "#a3a3a3"] },
+  { id: 2, title: "Forest Spirit", medium: "Digital illustration", year: 2026, image: "./assets/hero.png", colors: ["#c7c7c7", "#999999"] },
+  { id: 3, title: "Ocean Whisper", medium: "Concept art", year: 2025, image: "ocean-whisper.jpg", colors: ["#bdbdbd", "#8a8a8a"] },
+  { id: 4, title: "Golden Hour", medium: "Digital painting", year: 2025, image: "golden-hour.jpg", colors: ["#d6d6d6", "#adadad"] },
+  { id: 5, title: "Lavender Night", medium: "Character design", year: 2025, image: "lavender-night.jpg", colors: ["#c2c2c2", "#949494"] },
+  { id: 6, title: "Coral Garden", medium: "Digital illustration", year: 2024, image: "coral-garden.jpg", colors: ["#cfcfcf", "#a8a8a8"] },
+];
+
+const AWARDS = [
+  { id: 1, badge: "Bronze Award", title: "XP-Pen Bronze Award", organization: "XP-Pen", image: "" },
+  { id: 2, badge: "Second Place", title: "Christmas Theme", organization: "Gordon College", image: "" },
 ];
 
 function ArtImage({ art, className = "" }) {
-  if (art.image) {
-    return <img className={`art-img ${className}`} src={art.image} alt={art.title} loading="lazy" />;
+  const src = assetUrl(art.image);
+  if (src) {
+    return <img className={`art-img ${className}`} src={src} alt={art.title} loading="lazy" />;
   }
   return (
     <div
@@ -122,12 +137,12 @@ function About({ focusContact }) {
     <section className="page narrow">
       <h2 className="section-title">About Me</h2>
       <div className="about-card">
-        <img className="avatar" src={profileImg} alt={ARTIST.name} />
+        <img className="avatar" src={assetUrl(ARTIST.avatar)} alt={ARTIST.name} />
         <div>
           {ARTIST.bio.map((p, i) => <p key={i}>{p}</p>)}
-          <h3>Tools I use</h3>
+          <h3>Skills &amp; Experience</h3>
           <ul className="chips">
-            {ARTIST.tools.map((t) => <li key={t}>{t}</li>)}
+            {ARTIST.skills.map((s) => <li key={s}>{s}</li>)}
           </ul>
         </div>
       </div>
@@ -159,6 +174,21 @@ function Artworks() {
           </button>
         ))}
       </div>
+      <div className="awards-section">
+        <h2 className="section-title">Awards</h2>
+        <div className="awards-grid">
+          {AWARDS.map((item) => (
+            <article className="award-card" key={item.id}>
+              {item.image && (
+                <img className="art-img award-img" src={assetUrl(item.image)} alt={item.title} loading="lazy" />
+              )}
+              <span className="award-badge">{item.badge}</span>
+              <h3>{item.title}</h3>
+              <p className="award-org">{item.organization}</p>
+            </article>
+          ))}
+        </div>
+      </div>
       {active && (
         <div className="lightbox" onClick={() => setActive(null)}>
           <div className="lightbox-body" onClick={(e) => e.stopPropagation()}>
@@ -174,30 +204,15 @@ function Artworks() {
 }
 
 function ContactSection() {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
-  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-
-  const submit = (e) => {
-    e.preventDefault();
-    const subject = encodeURIComponent(`Portfolio message from ${form.name}`);
-    const body = encodeURIComponent(`${form.message}\n\nFrom: ${form.name} (${form.email})`);
-    window.location.href = `mailto:${ARTIST.email}?subject=${subject}&body=${body}`;
-  };
-
   return (
     <div id="contact" className="contact-section">
       <h2 className="section-title">Contact</h2>
-      <p className="center muted contact-intro">
-        Interested in a commission or collaboration? Email me at{" "}
-        <a className="email-link" href={`mailto:${ARTIST.email}`}>{ARTIST.email}</a>{" "}
-        or send a message below.
-      </p>
-      <form className="form" onSubmit={submit}>
-        <label>Name<input name="name" value={form.name} onChange={update} required /></label>
-        <label>Email<input type="email" name="email" value={form.email} onChange={update} required /></label>
-        <label>Message<textarea name="message" rows="5" value={form.message} onChange={update} required /></label>
-        <button className="btn primary" type="submit">Send Message</button>
-      </form>
+      <div className="contact-card">
+        <p className="muted"> Reach me directly via email:</p>
+        <a className="btn primary email-btn" href={`mailto:${ARTIST.email}`}>
+          {ARTIST.email}
+        </a>
+      </div>
     </div>
   );
 }
