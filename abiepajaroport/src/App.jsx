@@ -109,15 +109,20 @@ function GalleryGrid({ items, onSelect }) {
 function Lightbox({ active, onClose }) {
   useEffect(() => {
     if (!active) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [active, onClose]);
 
   if (!active) return null;
 
   return (
-    <div className="lightbox" onClick={onClose}>
+    <div className="lightbox" onClick={onClose} role="dialog" aria-modal="true">
       <button
         type="button"
         className="lightbox-close"

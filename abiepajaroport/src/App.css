@@ -347,6 +347,10 @@ main {
 
 .card {
   padding: 0;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--border);
   background: var(--surface);
   border-radius: var(--radius);
@@ -365,6 +369,8 @@ main {
 
 .card .art-img {
   height: 200px;
+  flex-shrink: 0;
+  object-position: center 20%;
 }
 
 .card-info {
@@ -372,16 +378,19 @@ main {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .card-info strong {
   font-weight: 600;
   font-size: 0.92rem;
+  overflow-wrap: break-word;
 }
 
 .card-info span {
   color: var(--muted);
   font-size: 0.82rem;
+  overflow-wrap: break-word;
 }
 
 /* Awards */
@@ -391,7 +400,7 @@ main {
 
 .awards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -401,7 +410,7 @@ main {
   flex-direction: column;
 }
 
-.award-img {
+.award-card .award-img {
   height: 220px;
 }
 
@@ -445,6 +454,7 @@ main {
   display: grid;
   place-items: center;
   padding: 24px;
+  overflow-y: auto;
 }
 
 .lightbox-body {
@@ -453,23 +463,25 @@ main {
   padding: 16px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  max-width: 94vw;
+  max-width: min(100%, 1132px);
   width: fit-content;
   text-align: center;
+  box-shadow: var(--shadow);
 }
 
 .lightbox-img {
   width: auto;
   height: auto;
-  max-width: min(90vw, 1100px);
-  max-height: 82vh;
+  max-width: 100%;
+  max-height: 78vh;
+  max-height: 78dvh;
   object-fit: contain;
   border-radius: 4px;
   margin: 0 auto;
 }
 
 .art-placeholder.lightbox-img {
-  width: min(420px, 80vw);
+  width: min(420px, 100%);
   min-height: 260px;
 }
 
@@ -605,8 +617,131 @@ main {
 }
 
 @media (max-width: 600px) {
+  .topbar {
+    padding: 10px 12px;
+  }
+
+  .nav-item {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+
+  main {
+    padding-bottom: 92px;
+  }
+
   .page {
-    padding: 32px 20px;
+    padding: 24px 16px;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    margin-bottom: 20px;
+  }
+
+  .featured-header {
+    margin-bottom: 20px;
+    gap: 10px;
+  }
+
+  .tag-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .tag-card {
+    height: 76px;
+    min-width: 0;
+  }
+
+  .tag-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    height: 64px;
+  }
+
+  .tag-label {
+    font-size: 0.84rem;
+    padding: 8px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .card .art-img {
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .card .art-placeholder {
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    font-size: 0.9rem;
+  }
+
+  .card-info {
+    padding: 10px 12px;
+  }
+
+  .card-info strong {
+    font-size: 0.84rem;
+  }
+
+  .card-info span {
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  .awards-section {
+    margin-top: 40px;
+  }
+
+  .awards-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .award-card .award-img {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .award-info {
+    padding: 14px 16px 16px;
+  }
+
+  .award-card h3 {
+    font-size: 0.96rem;
+  }
+
+  .lightbox {
+    padding: 60px 12px 20px;
+  }
+
+  .lightbox-body {
+    padding: 12px;
+    max-width: 100%;
+  }
+
+  .lightbox-img {
+    max-height: calc(100vh - 150px);
+    max-height: calc(100dvh - 150px);
+  }
+
+  .lightbox-body h3 {
+    font-size: 0.98rem;
+    margin-top: 10px;
+  }
+
+  .lightbox-body p {
+    font-size: 0.8rem;
+  }
+
+  .lightbox-close {
+    top: 12px;
+    right: 12px;
   }
 
   .about-card {
@@ -619,5 +754,12 @@ main {
 
   .chips {
     justify-content: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav-item {
+    padding: 6px 9px;
+    font-size: 0.78rem;
   }
 }
