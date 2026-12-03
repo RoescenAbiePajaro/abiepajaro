@@ -1,5 +1,5 @@
 // App.jsx
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 
 const ASSETS = import.meta.glob("./assets/**/*", { eager: true, import: "default" });
@@ -20,7 +20,11 @@ const ARTIST = {
     "Hi! I'm a digital artist who loves turning ideas into colorful, expressive illustrations. I mostly draw characters, landscapes and concept art on a pen display.",
     "My work is inspired by everyday life, nature and storytelling. I'm open to commissions, collaborations and creative projects.",
   ],
-  skills: ["Painting & Illustration", "Canva", "ibisPaint", "Krita", "XP-Pen"],
+  skills: ["Painting & Illustration", "Canva", "Figma", "ibisPaint", "Krita", "XP-Pen"],
+  education: {
+    degree: "Bachelor of Science in Computer Science",
+    school: "College Graduate at Gordon College",
+  },
 };
 
 const LINKS = {
@@ -45,6 +49,16 @@ const ARTWORKS = [
 ];
 
 const formatDate = (item) => [item.month, item.year].filter(Boolean).join(" ");
+
+const CATEGORIES = Array.from(
+  ARTWORKS.reduce((map, art) => {
+    if (!map.has(art.medium)) {
+      map.set(art.medium, art);
+    }
+    return map;
+  }, new Map()),
+  ([medium, cover]) => ({ medium, cover })
+);
 
 const AWARDS = [
   {
@@ -83,53 +97,64 @@ function ArtImage({ art, className = "" }) {
   );
 }
 
-function Carousel({ items, interval = 4500 }) {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+function GalleryGrid({ items, onSelect }) {
+  return (
+    <div className="grid">
+      {items.map((art) => (
+        <button
+          type="button"
+          className="card"
+          key={art.id}
+          onClick={() => onSelect(art)}
+        >
+          <ArtImage art={art} />
+          <div className="card-info">
+            {art.title && <strong>{art.title}</strong>}
+            <span>{art.medium} · {formatDate(art)}</span>
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+}
 
-  const next = useCallback(() => setIndex((i) => (i + 1) % items.length), [items.length]);
-  const prev = () => setIndex((i) => (i - 1 + items.length) % items.length);
-
+function Lightbox({ active, onClose }) {
   useEffect(() => {
-    if (paused) return;
-    const t = setInterval(next, interval);
-    return () => clearInterval(t);
-  }, [paused, next, interval]);
+    if (!active) return;
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, onClose]);
+
+  if (!active) return null;
 
   return (
-    <div
-      className="carousel"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      <div className="carousel-track" style={{ transform: `translateX(-${index * 100}%)` }}>
-        {items.map((art) => (
-          <figure className="carousel-slide" key={art.id}>
-            <ArtImage art={art} />
-            <figcaption>
-              {art.title && <strong>{art.title}</strong>}
-              <span>{art.medium} · {formatDate(art)}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      <button className="carousel-btn left" onClick={prev} aria-label="Previous artwork">‹</button>
-      <button className="carousel-btn right" onClick={next} aria-label="Next artwork">›</button>
-      <div className="carousel-dots">
-        {items.map((art, i) => (
-          <button
-            key={art.id}
-            className={i === index ? "dot active" : "dot"}
-            onClick={() => setIndex(i)}
-            aria-label={`Go to slide ${i + 1}`}
-          />
-        ))}
+    <div className="lightbox" onClick={onClose}>
+      <button
+        type="button"
+        className="lightbox-close"
+        onClick={onClose}
+        aria-label="Close"
+      >
+        ×
+      </button>
+      <div className="lightbox-body" onClick={(e) => e.stopPropagation()}>
+        <ArtImage art={active} className="lightbox-img" />
+        {active.title && <h3>{active.title}</h3>}
+        <p>{active.subtitle}</p>
       </div>
     </div>
   );
 }
 
 function Home({ goTo }) {
+  const [active, setActive] = useState(null);
+  const [selectedMedium, setSelectedMedium] = useState(null);
+
+  const visibleArtworks = selectedMedium
+    ? ARTWORKS.filter((art) => art.medium === selectedMedium)
+    : ARTWORKS.slice(0, 6);
+
   return (
     <section className="page">
       <div className="hero">
@@ -141,8 +166,37 @@ function Home({ goTo }) {
           <button className="btn" onClick={() => goTo("contact")}>Get in Touch</button>
         </div>
       </div>
-      <h2 className="section-title">Featured Work</h2>
-      <Carousel items={ARTWORKS.slice(0, 6)} />
+      <div className="tag-grid" aria-label="Artwork categories">
+        {CATEGORIES.map(({ medium, cover }) => (
+          <button
+            type="button"
+            key={medium}
+            className={selectedMedium === medium ? "tag-card active" : "tag-card"}
+            onClick={() => setSelectedMedium((m) => (m === medium ? null : medium))}
+            aria-pressed={selectedMedium === medium}
+          >
+            <ArtImage art={cover} className="tag-cover" />
+            <span className="tag-label">{medium}</span>
+          </button>
+        ))}
+      </div>
+      <div className="featured-header">
+        <h2 className="section-title">{selectedMedium || "Featured Work"}</h2>
+        {selectedMedium && (
+          <button
+            type="button"
+            className="btn tag-reset"
+            onClick={() => setSelectedMedium(null)}
+          >
+            Show All
+          </button>
+        )}
+      </div>
+      <GalleryGrid
+        items={visibleArtworks}
+        onSelect={(art) => setActive({ ...art, subtitle: `${art.medium} · ${formatDate(art)}` })}
+      />
+      <Lightbox active={active} onClose={() => setActive(null)} />
     </section>
   );
 }
@@ -167,6 +221,9 @@ function About({ focusContact }) {
           <ul className="chips">
             {ARTIST.skills.map((s) => <li key={s}>{s}</li>)}
           </ul>
+          <h3>Education</h3>
+          <p className="edu-degree">{ARTIST.education.degree}</p>
+          <p className="edu-school">{ARTIST.education.school}</p>
         </div>
       </div>
       <ContactSection />
@@ -176,38 +233,14 @@ function About({ focusContact }) {
 
 function Artworks() {
   const [active, setActive] = useState(null);
-  const [fitScreen, setFitScreen] = useState(false);
-
-  const openLightbox = (item, subtitle) => {
-    setFitScreen(false);
-    setActive({ ...item, subtitle });
-  };
-
-  useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && setActive(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   return (
     <section className="page">
       <h2 className="section-title">Artworks</h2>
-      <div className="grid">
-        {ARTWORKS.map((art) => (
-          <button
-            type="button"
-            className="card"
-            key={art.id}
-            onClick={() => openLightbox(art, `${art.medium} · ${formatDate(art)}`)}
-          >
-            <ArtImage art={art} />
-            <div className="card-info">
-              {art.title && <strong>{art.title}</strong>}
-              <span>{art.medium} · {formatDate(art)}</span>
-            </div>
-          </button>
-        ))}
-      </div>
+      <GalleryGrid
+        items={ARTWORKS}
+        onSelect={(art) => setActive({ ...art, subtitle: `${art.medium} · ${formatDate(art)}` })}
+      />
       <div className="awards-section">
         <h2 className="section-title">Awards</h2>
         <div className="awards-grid">
@@ -216,7 +249,7 @@ function Artworks() {
               type="button"
               className="card award-card"
               key={item.id}
-              onClick={() => openLightbox(item, `${item.badge} · ${item.organization}`)}
+              onClick={() => setActive({ ...item, subtitle: `${item.badge} · ${item.organization}` })}
             >
               <ArtImage art={item} className="award-img" />
               <div className="award-info">
@@ -228,37 +261,7 @@ function Artworks() {
           ))}
         </div>
       </div>
-      {active && (
-        <div className="lightbox" onClick={() => setActive(null)}>
-          <div className="lightbox-controls" onClick={(e) => e.stopPropagation()}>
-            {assetUrl(active.image) && (
-              <button
-                type="button"
-                className="btn lightbox-toggle"
-                onClick={() => setFitScreen((f) => !f)}
-              >
-                {fitScreen ? "Original size" : "Fit to screen"}
-              </button>
-            )}
-            <button
-              type="button"
-              className="lightbox-close"
-              onClick={() => setActive(null)}
-              aria-label="Close"
-            >
-              ×
-            </button>
-          </div>
-          <div className="lightbox-body" onClick={(e) => e.stopPropagation()}>
-            <ArtImage
-              art={active}
-              className={fitScreen ? "lightbox-img fit" : "lightbox-img"}
-            />
-            {active.title && <h3>{active.title}</h3>}
-            <p>{active.subtitle}</p>
-          </div>
-        </div>
-      )}
+      <Lightbox active={active} onClose={() => setActive(null)} />
     </section>
   );
 }
@@ -323,8 +326,7 @@ function Header({ page, goTo }) {
 function Footer() {
   return (
     <footer className="footer">
-      <SocialLinks />
-      <p className="copy">© {new Date().getFullYear()} All rights reserved.</p>
+      <p className="copy">© {new Date().getFullYear()} AbiePajaro All rights reserved.</p>
     </footer>
   );
 }
