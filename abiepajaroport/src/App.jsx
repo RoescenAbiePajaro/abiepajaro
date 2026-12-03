@@ -30,20 +30,27 @@ const LINKS = {
 };
 
 const ARTWORKS = [
-  { id: 1, medium: "Digital Illustration", year: 2026, image: "./assets/boy2.png", colors: ["#d4d4d4", "#a3a3a3"] },
-  { id: 2, medium: "Digital Illustration", year: 2026, image: "./assets/boy3.png", colors: ["#c7c7c7", "#999999"] },
-  { id: 3, medium: "Digital Illustration", year: 2026, image: "./assets/boy1.png", colors: ["#c7c7c7", "#999999"] },
-  { id: 4, medium: "Character Design", year: 2026, image: "./assets/Zero.png", colors: ["#bdbdbd", "#8a8a8a"] },
-  { id: 5, medium: "Character Design", year: 2026, image: "./assets/Null.png", colors: ["#d6d6d6", "#adadad"] },
-  { id: 6, medium: "Character Design", year: 2026, image: "./assets/Fenix.png", colors: ["#c2c2c2", "#949494"] },
-  { id: 7, medium: "Digital Illustration", year: 2024, image: "./assets/", colors: ["#cfcfcf", "#a8a8a8"] },
+  { id: 1, medium: "Digital Illustration", month: "August", year: 2026, image: "./assets/boy2.png", colors: ["#d4d4d4", "#a3a3a3"] },
+  { id: 2, medium: "Digital Illustration", month: "September", year: 2026, image: "./assets/boy4.png", colors: ["#c7c7c7", "#999999"] },
+  { id: 3, medium: "Digital Illustration", month: "September", year: 2026, image: "./assets/boy1.png", colors: ["#c7c7c7", "#999999"] },
+  { id: 4, medium: "Character Design", month: "August", year: 2026, image: "./assets/Zero.png", colors: ["#bdbdbd", "#8a8a8a"] },
+  { id: 5, medium: "Character Design", month: "August", year: 2026, image: "./assets/Null.png", colors: ["#d6d6d6", "#adadad"] },
+  { id: 6, medium: "Character Design", month: "August", year: 2026, image: "./assets/Fenix.png", colors: ["#c2c2c2", "#949494"] },
+  { id: 7, medium: "Digital Painting", month: "November", year: 2026, image: "./assets/The Forgotten (2).png", colors: ["#c2c2c2", "#949494"] },
+  { id: 8, medium: "Digital Painting", month: "November", year: 2026, image: "./assets/Untitled377.png", colors: ["#c2c2c2", "#949494"] },
+  { id: 9, medium: "Digital Painting", month: "November", year: 2026, image: "./assets/Untitled382 (1).png", colors: ["#c2c2c2", "#949494"] },
+
+  { id: 10, medium: "Digital Art", month: "November", year: 2026, image: "./assets/queen.png", colors: ["#c2c2c2", "#949494"] },
+  { id: 11, medium: "Digital Art", month: "November", year: 2026, image: "./assets/Untitled395.png", colors: ["#c2c2c2", "#949494"] },
 ];
+
+const formatDate = (item) => [item.month, item.year].filter(Boolean).join(" ");
 
 const AWARDS = [
   {
     id: "award-1",
     badge: "Bronze Award",
-    title: "XP-Pen Bronze Award",
+    title: "XPPen x ΤΟΡ ΤΟΥ Global Art Toy Design Contest",
     organization: "XP-Pen",
     image: "./assets/toptoy.png",
     colors: ["#d4d4d4", "#a3a3a3"],
@@ -51,7 +58,7 @@ const AWARDS = [
   {
     id: "award-2",
     badge: "Second Place",
-    title: "Christmas Theme",
+    title: "Project: Projection",
     organization: "Gordon College",
     image: "./assets/Stella_Evergarden.jpg",
     colors: ["#c7c7c7", "#999999"],
@@ -60,17 +67,18 @@ const AWARDS = [
 
 function ArtImage({ art, className = "" }) {
   const src = assetUrl(art.image);
+  const label = art.title || art.medium || "Artwork";
   if (src) {
-    return <img className={`art-img ${className}`} src={src} alt={art.title} loading="lazy" />;
+    return <img className={`art-img ${className}`} src={src} alt={label} loading="lazy" />;
   }
   return (
     <div
       className={`art-img art-placeholder ${className}`}
       style={{ background: `linear-gradient(135deg, ${art.colors[0]}, ${art.colors[1]})` }}
       role="img"
-      aria-label={art.title}
+      aria-label={label}
     >
-      <span>{art.title}</span>
+      <span>{label}</span>
     </div>
   );
 }
@@ -99,8 +107,8 @@ function Carousel({ items, interval = 4500 }) {
           <figure className="carousel-slide" key={art.id}>
             <ArtImage art={art} />
             <figcaption>
-              <strong>{art.title}</strong>
-              <span>{art.medium} · {art.year}</span>
+              {art.title && <strong>{art.title}</strong>}
+              <span>{art.medium} · {formatDate(art)}</span>
             </figcaption>
           </figure>
         ))}
@@ -134,7 +142,7 @@ function Home({ goTo }) {
         </div>
       </div>
       <h2 className="section-title">Featured Work</h2>
-      <Carousel items={ARTWORKS.slice(0, 7)} />
+      <Carousel items={ARTWORKS.slice(0, 6)} />
     </section>
   );
 }
@@ -190,12 +198,12 @@ function Artworks() {
             type="button"
             className="card"
             key={art.id}
-            onClick={() => openLightbox(art, `${art.medium} · ${art.year}`)}
+            onClick={() => openLightbox(art, `${art.medium} · ${formatDate(art)}`)}
           >
             <ArtImage art={art} />
             <div className="card-info">
-              <strong>{art.title}</strong>
-              <span>{art.medium} · {art.year}</span>
+              {art.title && <strong>{art.title}</strong>}
+              <span>{art.medium} · {formatDate(art)}</span>
             </div>
           </button>
         ))}
@@ -246,7 +254,7 @@ function Artworks() {
               art={active}
               className={fitScreen ? "lightbox-img fit" : "lightbox-img"}
             />
-            <h3>{active.title}</h3>
+            {active.title && <h3>{active.title}</h3>}
             <p>{active.subtitle}</p>
           </div>
         </div>
