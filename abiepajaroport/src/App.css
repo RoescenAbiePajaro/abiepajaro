@@ -330,9 +330,9 @@ main {
 
 .featured-header {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
   margin-bottom: 32px;
 }
 
@@ -341,8 +341,14 @@ main {
 }
 
 .tag-reset {
-  padding: 6px 14px;
-  font-size: 0.8rem;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  line-height: 1;
 }
 
 /* Gallery */

@@ -147,25 +147,15 @@ function Lightbox({ active, onClose }) {
   );
 }
 
-function Home({ goTo }) {
-  const [active, setActive] = useState(null);
+function FilterableGallery({ defaultTitle, defaultItems, onSelect }) {
   const [selectedMedium, setSelectedMedium] = useState(null);
 
   const visibleArtworks = selectedMedium
     ? ARTWORKS.filter((art) => art.medium === selectedMedium)
-    : ARTWORKS.slice(0, 6);
+    : defaultItems;
 
   return (
-    <section className="page">
-      <div className="hero">
-        <p className="eyebrow">Portfolio</p>
-        <h1>{ARTIST.name}</h1>
-        <p className="tagline">{ARTIST.tagline}</p>
-        <div className="hero-actions">
-          <button className="btn primary" onClick={() => goTo("artworks")}>View Artworks</button>
-          <button className="btn" onClick={() => goTo("contact")}>Get in Touch</button>
-        </div>
-      </div>
+    <>
       <div className="tag-grid" aria-label="Artwork categories">
         {CATEGORIES.map(({ medium, cover }) => (
           <button
@@ -181,19 +171,41 @@ function Home({ goTo }) {
         ))}
       </div>
       <div className="featured-header">
-        <h2 className="section-title">{selectedMedium || "Featured Work"}</h2>
         {selectedMedium && (
           <button
             type="button"
             className="btn tag-reset"
             onClick={() => setSelectedMedium(null)}
+            aria-label={`Back to ${defaultTitle}`}
+            title={`Back to ${defaultTitle}`}
           >
-            Show All
+            ←
           </button>
         )}
+        <h2 className="section-title">{selectedMedium || defaultTitle}</h2>
       </div>
-      <GalleryGrid
-        items={visibleArtworks}
+      <GalleryGrid items={visibleArtworks} onSelect={onSelect} />
+    </>
+  );
+}
+
+function Home({ goTo }) {
+  const [active, setActive] = useState(null);
+
+  return (
+    <section className="page">
+      <div className="hero">
+        <p className="eyebrow">Portfolio</p>
+        <h1>{ARTIST.name}</h1>
+        <p className="tagline">{ARTIST.tagline}</p>
+        <div className="hero-actions">
+          <button className="btn primary" onClick={() => goTo("artworks")}>View Artworks</button>
+          <button className="btn" onClick={() => goTo("contact")}>Get in Touch</button>
+        </div>
+      </div>
+      <FilterableGallery
+        defaultTitle="Featured Work"
+        defaultItems={ARTWORKS.slice(0, 6)}
         onSelect={(art) => setActive({ ...art, subtitle: `${art.medium} · ${formatDate(art)}` })}
       />
       <Lightbox active={active} onClose={() => setActive(null)} />
@@ -236,9 +248,9 @@ function Artworks() {
 
   return (
     <section className="page">
-      <h2 className="section-title">Artworks</h2>
-      <GalleryGrid
-        items={ARTWORKS}
+      <FilterableGallery
+        defaultTitle="Artworks"
+        defaultItems={ARTWORKS}
         onSelect={(art) => setActive({ ...art, subtitle: `${art.medium} · ${formatDate(art)}` })}
       />
       <div className="awards-section">
