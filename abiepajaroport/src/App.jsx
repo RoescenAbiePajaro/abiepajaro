@@ -19,7 +19,6 @@ const ARTIST = {
   avatar: "./assets/profile.jpg",
   bio: [
     "Hi! I'm a digital artist who loves turning ideas into colorful, expressive illustrations. I mostly draw characters, landscapes and concept art on a pen display.",
-    "My work is inspired by everyday life, nature and storytelling. I'm open to commissions, collaborations and creative projects.",
   ],
   skills: ["Painting & Illustration", "Canva", "Figma", "ibisPaint", "Krita", "XP-Pen"],
   education: {
@@ -31,7 +30,7 @@ const ARTIST = {
 const LINKS = {
   xppen: "https://community.xp-pen.com/user/335561",
   facebook: "https://www.facebook.com/pajaroabie/",
-  linkedin: "https://www.linkedin.com/in/yourname",
+  linkedin: "https://www.linkedin.com/in/roescen-abie-s-pajaro-813848344/",
 };
 
 const formatDate = (item) => [item.month, item.year].filter(Boolean).join(" ");
@@ -284,7 +283,12 @@ function ContactSection() {
       <h2 className="section-title">Contact</h2>
       <div className="contact-card">
         <p className="muted">Reach me directly via email:</p>
-        <a className="btn primary email-btn" href={`mailto:${ARTIST.email}`}>
+        <a
+          className="btn primary email-btn"
+          href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(ARTIST.email)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {ARTIST.email}
         </a>
         <SocialLinks />
