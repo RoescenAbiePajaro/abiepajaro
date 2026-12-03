@@ -417,26 +417,20 @@ main {
 }
 
 .award-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  text-align: left;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.award-card:hover {
-  border-color: var(--text);
-  box-shadow: var(--shadow);
 }
 
 .award-img {
-  height: 200px;
-  border-radius: 6px;
-  margin-bottom: 8px;
+  height: 220px;
+}
+
+.award-info {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .award-badge {
@@ -469,26 +463,56 @@ main {
   inset: 0;
   z-index: 100;
   background: rgba(247, 247, 245, 0.94);
-  display: grid;
-  place-items: center;
-  padding: 24px;
+  overflow: auto;
+  display: flex;
+  padding: 64px 24px 24px;
+}
+
+.lightbox-controls {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lightbox-toggle {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  border-radius: 999px;
 }
 
 .lightbox-body {
   position: relative;
+  margin: auto;
   background: var(--surface);
   padding: 16px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  max-width: 720px;
-  width: 100%;
+  width: fit-content;
   text-align: center;
 }
 
 .lightbox-img {
+  width: auto;
   height: auto;
-  max-height: 60vh;
+  max-width: none;
+  max-height: none;
+  object-fit: initial;
   border-radius: 4px;
+  margin: 0 auto;
+}
+
+.lightbox-img.fit {
+  max-width: min(90vw, 100%);
+  max-height: 78vh;
+  object-fit: contain;
+}
+
+.art-placeholder.lightbox-img {
+  width: min(420px, 80vw);
   min-height: 260px;
 }
 
@@ -505,20 +529,21 @@ main {
 }
 
 .lightbox-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 2;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: #fff;
-  font-size: 1.2rem;
+  color: var(--text);
+  font-size: 1.3rem;
   line-height: 1;
   cursor: pointer;
   display: grid;
   place-items: center;
+}
+
+.lightbox-close:hover {
+  border-color: var(--text);
 }
 
 /* Contact */
@@ -546,6 +571,11 @@ main {
 .email-btn {
   display: inline-block;
   text-decoration: none;
+}
+
+.contact-card .socials {
+  margin-top: 4px;
+  flex-wrap: wrap;
 }
 
 /* Footer */

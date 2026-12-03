@@ -30,17 +30,32 @@ const LINKS = {
 };
 
 const ARTWORKS = [
-  { id: 1, title: "Sunset Dreams", medium: "Digital painting", year: 2026, image: "./assets/hero.png", colors: ["#d4d4d4", "#a3a3a3"] },
-  { id: 2, title: "Forest Spirit", medium: "Digital illustration", year: 2026, image: "./assets/hero.png", colors: ["#c7c7c7", "#999999"] },
-  { id: 3, title: "Ocean Whisper", medium: "Concept art", year: 2025, image: "ocean-whisper.jpg", colors: ["#bdbdbd", "#8a8a8a"] },
-  { id: 4, title: "Golden Hour", medium: "Digital painting", year: 2025, image: "golden-hour.jpg", colors: ["#d6d6d6", "#adadad"] },
-  { id: 5, title: "Lavender Night", medium: "Character design", year: 2025, image: "lavender-night.jpg", colors: ["#c2c2c2", "#949494"] },
-  { id: 6, title: "Coral Garden", medium: "Digital illustration", year: 2024, image: "coral-garden.jpg", colors: ["#cfcfcf", "#a8a8a8"] },
+  { id: 1, medium: "Digital Illustration", year: 2026, image: "./assets/boy2.png", colors: ["#d4d4d4", "#a3a3a3"] },
+  { id: 2, medium: "Digital Illustration", year: 2026, image: "./assets/boy3.png", colors: ["#c7c7c7", "#999999"] },
+  { id: 3, medium: "Digital Illustration", year: 2026, image: "./assets/boy1.png", colors: ["#c7c7c7", "#999999"] },
+  { id: 4, medium: "Character Design", year: 2026, image: "./assets/Zero.png", colors: ["#bdbdbd", "#8a8a8a"] },
+  { id: 5, medium: "Character Design", year: 2026, image: "./assets/Null.png", colors: ["#d6d6d6", "#adadad"] },
+  { id: 6, medium: "Character Design", year: 2026, image: "./assets/Fenix.png", colors: ["#c2c2c2", "#949494"] },
+  { id: 7, medium: "Digital Illustration", year: 2024, image: "./assets/", colors: ["#cfcfcf", "#a8a8a8"] },
 ];
 
 const AWARDS = [
-  { id: 1, badge: "Bronze Award", title: "XP-Pen Bronze Award", organization: "XP-Pen", image: "" },
-  { id: 2, badge: "Second Place", title: "Christmas Theme", organization: "Gordon College", image: "" },
+  {
+    id: "award-1",
+    badge: "Bronze Award",
+    title: "XP-Pen Bronze Award",
+    organization: "XP-Pen",
+    image: "./assets/toptoy.png",
+    colors: ["#d4d4d4", "#a3a3a3"],
+  },
+  {
+    id: "award-2",
+    badge: "Second Place",
+    title: "Christmas Theme",
+    organization: "Gordon College",
+    image: "./assets/Stella_Evergarden.jpg",
+    colors: ["#c7c7c7", "#999999"],
+  },
 ];
 
 function ArtImage({ art, className = "" }) {
@@ -119,7 +134,7 @@ function Home({ goTo }) {
         </div>
       </div>
       <h2 className="section-title">Featured Work</h2>
-      <Carousel items={ARTWORKS.slice(0, 5)} />
+      <Carousel items={ARTWORKS.slice(0, 7)} />
     </section>
   );
 }
@@ -153,6 +168,12 @@ function About({ focusContact }) {
 
 function Artworks() {
   const [active, setActive] = useState(null);
+  const [fitScreen, setFitScreen] = useState(false);
+
+  const openLightbox = (item, subtitle) => {
+    setFitScreen(false);
+    setActive({ ...item, subtitle });
+  };
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && setActive(null);
@@ -165,7 +186,12 @@ function Artworks() {
       <h2 className="section-title">Artworks</h2>
       <div className="grid">
         {ARTWORKS.map((art) => (
-          <button className="card" key={art.id} onClick={() => setActive(art)}>
+          <button
+            type="button"
+            className="card"
+            key={art.id}
+            onClick={() => openLightbox(art, `${art.medium} · ${art.year}`)}
+          >
             <ArtImage art={art} />
             <div className="card-info">
               <strong>{art.title}</strong>
@@ -178,28 +204,64 @@ function Artworks() {
         <h2 className="section-title">Awards</h2>
         <div className="awards-grid">
           {AWARDS.map((item) => (
-            <article className="award-card" key={item.id}>
-              {item.image && (
-                <img className="art-img award-img" src={assetUrl(item.image)} alt={item.title} loading="lazy" />
-              )}
-              <span className="award-badge">{item.badge}</span>
-              <h3>{item.title}</h3>
-              <p className="award-org">{item.organization}</p>
-            </article>
+            <button
+              type="button"
+              className="card award-card"
+              key={item.id}
+              onClick={() => openLightbox(item, `${item.badge} · ${item.organization}`)}
+            >
+              <ArtImage art={item} className="award-img" />
+              <div className="award-info">
+                <span className="award-badge">{item.badge}</span>
+                <h3>{item.title}</h3>
+                <p className="award-org">{item.organization}</p>
+              </div>
+            </button>
           ))}
         </div>
       </div>
       {active && (
         <div className="lightbox" onClick={() => setActive(null)}>
+          <div className="lightbox-controls" onClick={(e) => e.stopPropagation()}>
+            {assetUrl(active.image) && (
+              <button
+                type="button"
+                className="btn lightbox-toggle"
+                onClick={() => setFitScreen((f) => !f)}
+              >
+                {fitScreen ? "Original size" : "Fit to screen"}
+              </button>
+            )}
+            <button
+              type="button"
+              className="lightbox-close"
+              onClick={() => setActive(null)}
+              aria-label="Close"
+            >
+              ×
+            </button>
+          </div>
           <div className="lightbox-body" onClick={(e) => e.stopPropagation()}>
-            <button className="lightbox-close" onClick={() => setActive(null)} aria-label="Close">×</button>
-            <ArtImage art={active} className="lightbox-img" />
+            <ArtImage
+              art={active}
+              className={fitScreen ? "lightbox-img fit" : "lightbox-img"}
+            />
             <h3>{active.title}</h3>
-            <p>{active.medium} · {active.year}</p>
+            <p>{active.subtitle}</p>
           </div>
         </div>
       )}
     </section>
+  );
+}
+
+function SocialLinks() {
+  return (
+    <div className="socials">
+      <a href={LINKS.xppen} target="_blank" rel="noopener noreferrer">XP-Pen</a>
+      <a href={LINKS.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
   );
 }
 
@@ -208,10 +270,11 @@ function ContactSection() {
     <div id="contact" className="contact-section">
       <h2 className="section-title">Contact</h2>
       <div className="contact-card">
-        <p className="muted"> Reach me directly via email:</p>
+        <p className="muted">Reach me directly via email:</p>
         <a className="btn primary email-btn" href={`mailto:${ARTIST.email}`}>
           {ARTIST.email}
         </a>
+        <SocialLinks />
       </div>
     </div>
   );
@@ -252,11 +315,7 @@ function Header({ page, goTo }) {
 function Footer() {
   return (
     <footer className="footer">
-      <div className="socials">
-        <a href={LINKS.xppen} target="_blank" rel="noopener noreferrer">XP-Pen</a>
-        <a href={LINKS.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
-        <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      </div>
+      <SocialLinks />
       <p className="copy">© {new Date().getFullYear()} All rights reserved.</p>
     </footer>
   );
