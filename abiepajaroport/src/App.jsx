@@ -1,5 +1,6 @@
 // App.jsx
 import { useState, useEffect, useCallback } from "react";
+import profileImg from "./assets/profile.jpg";
 import "./App.css";
 
 const ARTIST = {
@@ -121,7 +122,7 @@ function About({ focusContact }) {
     <section className="page narrow">
       <h2 className="section-title">About Me</h2>
       <div className="about-card">
-        <div className="avatar" aria-hidden="true">{ARTIST.name.charAt(0)}</div>
+        <img className="avatar" src={profileImg} alt={ARTIST.name} />
         <div>
           {ARTIST.bio.map((p, i) => <p key={i}>{p}</p>)}
           <h3>Tools I use</h3>

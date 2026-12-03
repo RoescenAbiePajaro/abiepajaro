@@ -323,12 +323,11 @@ main {
   width: 96px;
   height: 96px;
   border-radius: 50%;
+  object-fit: cover;
+  object-position: center 15%;
+  border: 1px solid var(--border);
   background: var(--accent-soft);
-  color: var(--text);
-  font-size: 2.2rem;
-  font-weight: 600;
-  display: grid;
-  place-items: center;
+  display: block;
 }
 
 .about-card p {
